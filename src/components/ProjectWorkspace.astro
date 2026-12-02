@@ -1,7 +1,8 @@
 ---
 /**
  * Apartado Proyectos: explorador estrecho + fichas abiertas.
- * En la portada abre los proyectos destacados (fichas compactas); en la página de un proyecto, su ficha completa.
+ * En la portada abre los proyectos destacados como pestañas de una misma ficha compacta; en la página de un
+ * proyecto, su ficha completa.
  * En móvil el índice queda encima de las fichas.
  */
 import type { CollectionEntry } from 'astro:content';
@@ -28,7 +29,14 @@ const TitleTag = isDetail ? 'p' : 'h2';
     <ProjectExplorer lang={lang} items={items} openIds={open.map((p) => p.id)} isDetail={isDetail} />
   </div>
   <div class="workspace__sheets">
-    {open.map((project) => <ProjectSheet lang={lang} project={project} variant={isDetail ? 'full' : 'compact'} />)}
+    {open.map((project) => (
+      <ProjectSheet
+        lang={lang}
+        project={project}
+        variant={isDetail ? 'full' : 'compact'}
+        tabs={isDetail ? [] : open.map((p) => p.id)}
+      />
+    ))}
   </div>
 </section>
 

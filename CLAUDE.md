@@ -165,7 +165,8 @@ El panel de contacto usa una transición CSS breve, desactivada con movimiento r
 - Vistas previas de las webs (MIH y Luis Villa): capturas en `src/assets/projects/*-web.png`, enlazadas a la web,
   con contorno verde azulado interior y rótulo «Ver web», sin pie. Para regenerarlas (Edge en modo headless):
   `msedge --headless=new --hide-scrollbars --window-size=1280,800 --screenshot=salida.png <url>`
-  (la de Luis Villa a 880 × 620). Destacados en portada: los de `featured: true` (MIH y Cita previa).
+  (la de Luis Villa a 880 × 620). Destacados en portada: los de `featured: true` (MIH y Cita previa), como pestañas de una misma
+  ficha (se ve una y se cambia con las pestañas o las flechas; sin JS quedan apiladas).
 - Etiquetas de enlace por `kind`: `publicWebsite` → «Ver web» / «Visit website» (webs externas reales, p. ej. el
   servicio de citas de la peluquería); `source` → «Ver código» / «View source». Un `label` en el JSON las sustituye.
 - Se omiten imágenes ausentes (`image: null`) y enlaces no configurados; sin email no se muestra «correo».

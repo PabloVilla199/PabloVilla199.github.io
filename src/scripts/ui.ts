@@ -4,6 +4,7 @@
  *    y devuelve el foco al control que lo abrió.
  *  - Pestañas: marca la sección visible en la portada.
  *  - Idioma: el enlace al otro idioma conserva la sección del ancla (#experiencia → #experience).
+ *  - Proyectos destacados: muestra una sola ficha y cambia entre ellas con sus pestañas.
  * Sin JS, «Contacto» es un enlace al pie y las pestañas son enlaces normales.
  */
 const panel = document.getElementById('contact-panel') as HTMLDialogElement | null;
@@ -71,3 +72,31 @@ document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((link
   update();
   window.addEventListener('hashchange', update);
 });
+
+// Proyectos destacados: una ficha visible a la vez; las pestañas (enlaces #panel-<id>) cambian de ficha.
+// Sin JS las fichas quedan apiladas y las pestañas llevan a cada una.
+const sheetPanels = [...document.querySelectorAll<HTMLElement>('[data-sheet-panel]')];
+if (sheetPanels.length > 1) {
+  const show = (id: string, focusTab = false) => {
+    sheetPanels.forEach((panel) => (panel.hidden = panel.dataset.sheetPanel !== id));
+    if (focusTab) document.querySelector<HTMLElement>(`#panel-${CSS.escape(id)} [data-sheet-tab="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  };
+  const fromHash = sheetPanels.find((p) => '#' + p.id === location.hash)?.dataset.sheetPanel;
+  show(fromHash ?? sheetPanels[0].dataset.sheetPanel!);
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-sheet-tab]').forEach((tab) => {
+    tab.addEventListener('click', (event) => {
+      event.preventDefault();
+      show(tab.dataset.sheetTab!, true);
+    });
+    // Flechas izquierda/derecha entre pestañas, como en un editor.
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      const ids = sheetPanels.map((p) => p.dataset.sheetPanel!);
+      const step = event.key === 'ArrowRight' ? 1 : -1;
+      const next = ids[(ids.indexOf(tab.dataset.sheetTab!) + step + ids.length) % ids.length];
+      event.preventDefault();
+      show(next, true);
+    });
+  });
+}

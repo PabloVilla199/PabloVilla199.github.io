@@ -66,10 +66,10 @@ function playMonogram(): void {
   }
 }
 
-function bindSheet(): void {
-  const trigger = document.querySelector<HTMLAnchorElement>('[data-sheet-trigger]');
+function bindSheet(sheet: Element): void {
+  const trigger = sheet.querySelector<HTMLAnchorElement>('[data-sheet-trigger]');
   const image = trigger?.querySelector('img');
-  const line = document.querySelector<HTMLElement>('[data-sheet-line]');
+  const line = sheet.querySelector<HTMLElement>('[data-sheet-line]');
   if (!trigger || !image) return;
 
   const { duration, ease, imageScale, lineScale } = MOTION.sheet;
@@ -90,5 +90,5 @@ if (reducedMotion.matches && !forceMotion) {
   root.classList.remove('motion-intro');
 } else {
   playMonogram();
-  bindSheet();
+  document.querySelectorAll('.sheet').forEach(bindSheet);
 }

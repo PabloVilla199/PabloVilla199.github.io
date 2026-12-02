@@ -4,6 +4,9 @@
  *  - variant "full": página propia (/es/proyectos/<id>/, /en/projects/<id>/): resumen, apartado propio
  *    (`highlight`, si existe), contexto, aportaciones, tecnologías con icono y enlaces.
  *  - variant "compact": portada (proyectos destacados): resumen, tecnologías, enlaces y acceso a la ficha.
+ *  - `tabs`: ids de los proyectos que comparten la ficha (destacados de la portada). Cada ficha repite la
+ *    misma barra de pestañas con la suya activa; sin JS son enlaces a cada ficha (apiladas) y con JS
+ *    ui.ts muestra solo la elegida.
  * Se omiten la imagen, el apartado, el contexto o los enlaces que no estén configurados.
  */
 import { Image } from 'astro:assets';
@@ -16,8 +19,12 @@ interface Props {
   lang: Lang;
   project: CollectionEntry<'projects'>;
   variant?: 'full' | 'compact';
+  /** Proyectos que comparten esta ficha como pestañas (incluido este). */
+  tabs?: string[];
 }
-const { lang, project, variant = 'full' } = Astro.props;
+const { lang, project, variant = 'full', tabs = [] } = Astro.props;
+const tabbed = tabs.length > 1;
+const panelId = (id: string) => 'panel-' + id;
 const s = ui[lang];
 const p = project.data;
 const full = variant === 'full';
@@ -28,13 +35,29 @@ const links = p.links.map((l) => ({ ...l, text: l.label ? t(l.label, lang) : s.l
 const primary = links[0];
 const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
 ---
-<article class:list={['sheet', `sheet--${variant}`]} aria-labelledby={titleId}>
-  <div class="sheet__tabs" aria-hidden="true">
-    <span class="sheet__tab mono">
-      <svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" /></svg>
-      {project.id}
-    </span>
-  </div>
+<article class:list={['sheet', `sheet--${variant}`]} aria-labelledby={titleId} id={tabbed ? panelId(project.id) : undefined} data-sheet-panel={tabbed ? project.id : undefined}>
+  {tabbed ? (
+    <nav class="sheet__tabs" aria-label={s.featuredTabs}>
+      {tabs.map((id) => (
+        <a
+          class="sheet__tab mono"
+          href={'#' + panelId(id)}
+          aria-current={id === project.id ? 'true' : undefined}
+          data-sheet-tab={id}
+        >
+          <svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" /></svg>
+          {id}
+        </a>
+      ))}
+    </nav>
+  ) : (
+    <div class="sheet__tabs" aria-hidden="true">
+      <span class="sheet__tab mono">
+        <svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" /></svg>
+        {project.id}
+      </span>
+    </div>
+  )}
 
   <div class="sheet__body">
     {p.image && (
@@ -138,6 +161,34 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* Pestañas entre fichas destacadas: la inactiva sobre la superficie, sin filete */
+  a.sheet__tab {
+    color: var(--color-text-soft);
+    text-decoration: none;
+  }
+
+  a.sheet__tab:not([aria-current]) {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  a.sheet__tab:not([aria-current]) svg {
+    color: currentColor;
+  }
+
+  a.sheet__tab:not([aria-current]):hover {
+    color: var(--color-text);
+    background: color-mix(in srgb, var(--color-bg) 50%, transparent);
+  }
+
+  a.sheet__tab[aria-current] {
+    color: var(--color-text);
+  }
+
+  a.sheet__tab:focus-visible {
+    outline-offset: -3px;
   }
 
   .sheet__tab svg {
