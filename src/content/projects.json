@@ -40,7 +40,6 @@
         "url": "http://eolo.cps.unizar.es:4040/MIH/index.html"
       }
     ],
-    "featured": true,
     "image": {
       "src": "../assets/projects/mih-web.png",
       "alt": {
@@ -88,7 +87,6 @@
         "url": "https://cita.luisvilla.es/index.php"
       }
     ],
-    "featured": true,
     "image": {
       "src": "../assets/projects/cita-previa-web.png",
       "alt": {
@@ -134,7 +132,6 @@
         "url": "https://github.com/UNIZAR-30249-2026-ReservAda"
       }
     ],
-    "featured": false,
     "image": null
   },
   {
@@ -166,7 +163,6 @@
         "url": "https://github.com/PabloVilla199/DreamyURL-"
       }
     ],
-    "featured": false,
     "image": null
   },
   {
@@ -209,7 +205,6 @@
         "url": "https://github.com/UNIZAR-30256-2025-BFINDER/Bid-Finder_Backend"
       }
     ],
-    "featured": false,
     "image": null
   }
 ]

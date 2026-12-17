@@ -1,10 +1,10 @@
 ---
-/** Portada en un idioma: Sobre mí, Experiencia, Proyectos (destacados) y Contacto (pie). */
+/** Portada en un idioma: Sobre mí, Experiencia, Proyectos (todas las fichas) y Contacto (pie). */
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Experience from '../components/Experience.astro';
 import ProjectWorkspace from '../components/ProjectWorkspace.astro';
-import { getExperience, getProfile, getProjects, pickFeatured } from '../lib/content';
+import { getExperience, getProfile, getProjects } from '../lib/content';
 import { homeUrl, t, ui, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -14,7 +14,6 @@ const { lang } = Astro.props;
 const profile = await getProfile();
 const experience = await getExperience();
 const projects = await getProjects();
-const featured = pickFeatured(projects);
 ---
 <Base
   lang={lang}
@@ -25,5 +24,5 @@ const featured = pickFeatured(projects);
 >
   <Hero lang={lang} profile={profile} />
   <Experience lang={lang} items={experience} />
-  {featured.length > 0 && <ProjectWorkspace lang={lang} items={projects} open={featured} />}
+  {projects.length > 0 && <ProjectWorkspace lang={lang} items={projects} />}
 </Base>

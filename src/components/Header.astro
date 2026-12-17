@@ -1,7 +1,7 @@
 ---
 /**
  * Barra superior tipo editor: marca, pestañas de sección, control de idioma y «Contacto» a la derecha.
- * La pestaña activa la marca src/scripts/ui.ts según la sección visible (o `current`).
+ * La pestaña activa la marca src/scripts/ui.ts según la sección visible.
  */
 import Monogram from './Monogram.astro';
 import { homeUrl, otherLang, sectionIds, ui, type Lang, type SectionKey } from '../i18n/ui';
@@ -9,12 +9,10 @@ import { homeUrl, otherLang, sectionIds, ui, type Lang, type SectionKey } from '
 interface Props {
   lang: Lang;
   wordmark: string;
-  /** Pestaña activa fija (p. ej. en las fichas de proyecto). */
-  current?: SectionKey;
   /** URL de esta misma página en el otro idioma. */
   switchHref: string;
 }
-const { lang, wordmark, current, switchHref } = Astro.props;
+const { lang, wordmark, switchHref } = Astro.props;
 const s = ui[lang];
 const target = otherLang(lang);
 const tabs = (['about', 'experience', 'projects'] as const).map((key) => ({ key, id: sectionIds[lang][key], label: s.nav[key] }));
@@ -40,7 +38,7 @@ const hashMap = Object.fromEntries(
       <ul>
         {tabs.map((tab) => (
           <li>
-            <a class="tab mono" href={homeUrl(lang, tab.key)} data-tab={tab.id} data-active={current === tab.key ? '' : undefined}>
+            <a class="tab mono" href={homeUrl(lang, tab.key)} data-tab={tab.id}>
               <svg class="tab__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
                 <path d={tabIcons[tab.key]} fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
               </svg>

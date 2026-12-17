@@ -5,7 +5,7 @@ import type { CollectionEntry } from 'astro:content';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ContactPanel from '../components/ContactPanel.astro';
-import { assetUrl, otherLang, type Lang, type SectionKey } from '../i18n/ui';
+import { assetUrl, otherLang, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -14,9 +14,8 @@ interface Props {
   description: string;
   /** URL de esta misma página en cada idioma (control de idioma y hreflang). */
   paths: Record<Lang, string>;
-  current?: SectionKey;
 }
-const { lang, profile, title, description, paths, current } = Astro.props;
+const { lang, profile, title, description, paths } = Astro.props;
 const abs = (p: string) => new URL(p, Astro.site).toString();
 ---
 <!doctype html>
@@ -55,7 +54,7 @@ const abs = (p: string) => new URL(p, Astro.site).toString();
   </head>
   <body>
     <a class="skip-link" href="#main">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
-    <Header lang={lang} wordmark={profile.name} current={current} switchHref={paths[otherLang(lang)]} />
+    <Header lang={lang} wordmark={profile.name} switchHref={paths[otherLang(lang)]} />
     <main id="main" tabindex="-1">
       <slot />
     </main>

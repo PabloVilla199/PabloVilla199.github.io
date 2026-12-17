@@ -4,7 +4,7 @@
  *    y devuelve el foco al control que lo abrió.
  *  - Pestañas: marca la sección visible en la portada.
  *  - Idioma: el enlace al otro idioma conserva la sección del ancla (#experiencia → #experience).
- *  - Proyectos destacados: muestra una sola ficha y cambia entre ellas con sus pestañas.
+ *  - Proyectos: muestra una sola ficha y cambia entre ellas con las pestañas, el explorador o el ancla.
  * Sin JS, «Contacto» es un enlace al pie y las pestañas son enlaces normales.
  */
 const panel = document.getElementById('contact-panel') as HTMLDialogElement | null;
@@ -44,7 +44,7 @@ const sections = [...tabs.keys()]
   .map((id) => document.getElementById(id))
   .filter((el): el is HTMLElement => el !== null && el.tagName === 'SECTION');
 
-// Solo en la portada (donde existen las tres secciones); en las fichas la pestaña activa es fija.
+// Solo si existen las tres secciones.
 if (sections.length === tabs.size && 'IntersectionObserver' in window) {
   const setActive = (id: string) =>
     tabs.forEach((tab, key) => (key === id ? tab.setAttribute('data-active', '') : tab.removeAttribute('data-active')));
@@ -61,42 +61,65 @@ if (sections.length === tabs.size && 'IntersectionObserver' in window) {
   sections.forEach((s) => observer.observe(s));
 }
 
-// Control de idioma: mantiene el ancla equivalente en el otro idioma.
-document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((link) => {
-  const map = JSON.parse(link.dataset.hashMap ?? '{}') as Record<string, string>;
-  const target = (link.getAttribute('href') ?? '').split('#')[0];
-  const update = () => {
-    const current = decodeURIComponent(location.hash.slice(1));
-    link.setAttribute('href', map[current] ? target + '#' + map[current] : target);
-  };
-  update();
-  window.addEventListener('hashchange', update);
-});
+// Proyectos: una ficha visible a la vez. La eligen las pestañas, el explorador y cualquier enlace #panel-<id>.
+// Sin JS las fichas quedan apiladas y esos mismos enlaces llevan a cada una.
+const sheets = [...document.querySelectorAll<HTMLElement>('[data-sheet-panel]')];
+const showSheet = (sheet: HTMLElement) => {
+  sheets.forEach((s) => (s.hidden = s !== sheet));
+  document.querySelectorAll<HTMLElement>('[data-explorer-item]').forEach((item) => {
+    if (item.dataset.explorerItem === sheet.dataset.sheetPanel) item.setAttribute('aria-current', 'true');
+    else item.removeAttribute('aria-current');
+  });
+};
+const sheetFromHash = () => sheets.find((s) => '#' + s.id === location.hash);
 
-// Proyectos destacados: una ficha visible a la vez; las pestañas (enlaces #panel-<id>) cambian de ficha.
-// Sin JS las fichas quedan apiladas y las pestañas llevan a cada una.
-const sheetPanels = [...document.querySelectorAll<HTMLElement>('[data-sheet-panel]')];
-if (sheetPanels.length > 1) {
-  const show = (id: string, focusTab = false) => {
-    sheetPanels.forEach((panel) => (panel.hidden = panel.dataset.sheetPanel !== id));
-    if (focusTab) document.querySelector<HTMLElement>(`#panel-${CSS.escape(id)} [data-sheet-tab="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
-  };
-  const fromHash = sheetPanels.find((p) => '#' + p.id === location.hash)?.dataset.sheetPanel;
-  show(fromHash ?? sheetPanels[0].dataset.sheetPanel!);
+if (sheets.length > 0) {
+  const initial = sheetFromHash();
+  showSheet(initial ?? sheets[0]);
+  initial?.scrollIntoView({ behavior: 'instant' });
 
-  document.querySelectorAll<HTMLAnchorElement>('[data-sheet-tab]').forEach((tab) => {
-    tab.addEventListener('click', (event) => {
-      event.preventDefault();
-      show(tab.dataset.sheetTab!, true);
-    });
-    // Flechas izquierda/derecha entre pestañas, como en un editor.
-    tab.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      const ids = sheetPanels.map((p) => p.dataset.sheetPanel!);
-      const step = event.key === 'ArrowRight' ? 1 : -1;
-      const next = ids[(ids.indexOf(tab.dataset.sheetTab!) + step + ids.length) % ids.length];
-      event.preventDefault();
-      show(next, true);
+  // Explorador, Experiencia, Atrás/Adelante: la ficha estaba oculta, así que hay que llevar la página hasta ella.
+  window.addEventListener('hashchange', () => {
+    const sheet = sheetFromHash();
+    if (!sheet) return;
+    showSheet(sheet);
+    sheet.scrollIntoView();
+  });
+
+  // Pestañas: cambian de ficha sin mover la página; el ancla se actualiza para compartir, recargar o cambiar de idioma.
+  const openTab = (index: number) => {
+    const sheet = sheets[(index + sheets.length) % sheets.length];
+    showSheet(sheet);
+    history.replaceState(history.state, '', '#' + sheet.id);
+    updateLangLinks();
+    sheet.querySelector<HTMLElement>('[data-sheet-tab][aria-current]')?.focus({ preventScroll: true });
+  };
+  sheets.forEach((sheet, current) => {
+    sheet.querySelectorAll<HTMLAnchorElement>('[data-sheet-tab]').forEach((tab, index) => {
+      tab.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        openTab(index);
+      });
+      // Flechas izquierda/derecha entre pestañas, como en un editor.
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        openTab(current + (event.key === 'ArrowRight' ? 1 : -1));
+      });
     });
   });
 }
+
+// Control de idioma: mantiene el ancla equivalente en el otro idioma (las de ficha son iguales en ambos).
+function updateLangLinks(): void {
+  const current = decodeURIComponent(location.hash.slice(1));
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((link) => {
+    const map = JSON.parse(link.dataset.hashMap ?? '{}') as Record<string, string>;
+    const target = (link.getAttribute('href') ?? '').split('#')[0];
+    const anchor = map[current] ?? (sheetFromHash() ? current : undefined);
+    link.setAttribute('href', anchor ? target + '#' + anchor : target);
+  });
+}
+updateLangLinks();
+window.addEventListener('hashchange', updateLangLinks);

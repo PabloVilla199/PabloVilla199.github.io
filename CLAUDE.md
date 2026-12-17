@@ -16,11 +16,12 @@ Navegación inspirada en los editores de código (interpretación propia, no una
 ## Rutas e idiomas
 
 - `/` redirige a `/es/` (español = idioma de entrada; `redirects` en `astro.config.mjs`).
-- `/es/` y `/en/`: portada (Sobre mí, Experiencia, Proyectos destacados, pie con Contacto).
-- `/es/proyectos/<id>/` y `/en/projects/<id>/`: una ficha por proyecto; el `id` es el mismo en ambos idiomas.
+- `/es/` y `/en/`: única página por idioma (Sobre mí, Experiencia, Proyectos, pie con Contacto).
+- `/es/#panel-<id>` y `/en/#panel-<id>`: ficha de un proyecto dentro de la portada (mismo `id` en ambos idiomas).
+  Las direcciones anteriores, `/es/proyectos/<id>/` y `/en/projects/<id>/`, redirigen a su ficha.
 - Cada página fija `<html lang>`, `canonical` y `hreflang` (es, en, x-default).
 - Un único control de idioma en la cabecera muestra el idioma de destino («English» / «Español») y enlaza a la
-  misma página en el otro idioma con un `<a>` normal; `ui.ts` conserva el ancla (`#experiencia` ↔ `#experience`).
+  misma página en el otro idioma con un `<a>` normal; `ui.ts` conserva el ancla (`#experiencia` ↔ `#experience`, `#panel-<id>`).
 - Textos de plantilla, anclas por idioma y constructores de URL: `src/i18n/ui.ts` (nunca cadenas sueltas en componentes).
 
 ## Estructura
@@ -30,14 +31,14 @@ src/content/              ← DATOS EDITABLES (JSON, contenido real)
   profile.json            nombre, iniciales, titular, bio, formación, ubicación, enlaces (github, linkedin, email opcional)
   experience.json         puestos con id, organización, rol, fechas AAAA-MM, aportaciones y `projectId` opcional
   projects.json           proyectos con id, título, resumen, contexto, aportaciones (`work`), decisión técnica,
-                          stack, enlaces { kind: publicWebsite | source, url }, featured, image
+                          stack, enlaces { kind: publicWebsite | source, url }, image
 src/assets/               imágenes (rutas relativas desde el JSON: "../assets/…")
 src/content.config.ts     esquemas Zod; textos "cadena" o { es, en } → siempre { es, en }; null = sin configurar
-src/lib/content.ts        lectura ordenada de las colecciones, destacados y validación de ids
+src/lib/content.ts        lectura ordenada de las colecciones y validación de ids
 src/lib/format.ts         fechas y listas según idioma, URLs legibles
 src/i18n/ui.ts            idiomas, anclas por idioma, URLs (homeUrl, projectUrl) y textos de interfaz
-src/views/                HomePage y ProjectPage (comunes a ambos idiomas)
-src/pages/es, src/pages/en  rutas finas que pasan `lang` a las vistas
+src/views/                HomePage (común a ambos idiomas)
+src/pages/es, src/pages/en  rutas finas que pasan `lang` a la vista + redirecciones de fichas
 src/layouts/Base.astro    <head>, barra, pie, panel de contacto y scripts (todas las páginas)
 src/components/
   Header.astro            barra compacta: marca, pestañas «Sobre mí / Experiencia / Proyectos», «Contacto» a la derecha
@@ -47,14 +48,14 @@ src/components/
   Hero.astro              portada: monograma + nombre + perfil, bio y dibujo «Zaragoza, trazo a trazo»
   ZaragozaScene.astro     maqueta 3D «Zaragoza, trazo a trazo» (visor + versión estática SVG + controles)
   Experience.astro
-  ProjectWorkspace.astro  explorador + fichas (portada: destacados compactos; página: ficha completa)
+  ProjectWorkspace.astro  explorador + una ficha completa con una pestaña por proyecto
   ProjectExplorer.astro   índice tipo explorador de archivos (id + resumen)
-  ProjectSheet.astro      ficha con pestaña activa: resumen, apartado propio (highlight), contexto, aportaciones,
+  ProjectSheet.astro      ficha completa con las pestañas de todos los proyectos: resumen, apartado propio (highlight), contexto, aportaciones,
                           tecnologías con icono (TechList) y enlaces
   TechList.astro          lista de tecnologías con icono (mapa centralizado en src/data/tech.ts)
   Monogram.astro          MARCA: monograma «PV» (cabecera, portada; favicon en public/)
   Icon.astro              iconos de enlace (github, linkedin, email, website, source)
-src/scripts/ui.ts         panel de contacto (abrir/cerrar/foco) + pestaña activa según la sección visible
+src/scripts/ui.ts         panel de contacto (abrir/cerrar/foco) + pestaña activa según la sección visible + ficha abierta
 src/scripts/motion.ts     animación del monograma y de la ficha (Anime.js)
 src/scripts/zaragoza-scene.ts  visor Three.js: trazos progresivos, cámara orbital, firma (Anime.js coordina)
 src/data/tech.ts          tecnología → icono (simple-icons, CC0; Twilio dibujado); sin icono → solo el nombre
@@ -106,7 +107,10 @@ Paleta oscura de verde petróleo con acento verde azulado (inspirado en VS Code)
   pestañas debajo.
 - «Contacto» abre `#contact-panel` (`<dialog>` modal): botón «Cerrar», Escape y clic fuera lo cierran; el foco
   vuelve al control que lo abrió. Sin JS el control es un enlace a `#contacto` (pie).
-- En la portada la pestaña activa sigue la sección visible (IntersectionObserver); en las fichas, «Proyectos» fija.
+- En la portada la pestaña activa sigue la sección visible (IntersectionObserver).
+- Proyectos: se ve una ficha cada vez (la primera al entrar). La eligen las pestañas, las flechas izquierda/derecha,
+  el explorador o un enlace `#panel-<id>`; el explorador marca la abierta. En móvil solo quedan las pestañas
+  (pasan a otra línea si no caben). Sin JS, las fichas quedan apiladas.
 
 ## Movimiento (Anime.js 4.5)
 
@@ -165,8 +169,8 @@ El panel de contacto usa una transición CSS breve, desactivada con movimiento r
 - Vistas previas de las webs (MIH y Luis Villa): capturas en `src/assets/projects/*-web.png`, enlazadas a la web,
   con contorno verde azulado interior y rótulo «Ver web», sin pie. Para regenerarlas (Edge en modo headless):
   `msedge --headless=new --hide-scrollbars --window-size=1280,800 --screenshot=salida.png <url>`
-  (la de Luis Villa a 880 × 620). Destacados en portada: los de `featured: true` (MIH y Cita previa), como pestañas de una misma
-  ficha (se ve una y se cambia con las pestañas o las flechas; sin JS quedan apiladas).
+  (la de Luis Villa a 880 × 620). El orden de las pestañas es el de
+  `projects.json`.
 - Etiquetas de enlace por `kind`: `publicWebsite` → «Ver web» / «Visit website» (webs externas reales, p. ej. el
   servicio de citas de la peluquería); `source` → «Ver código» / «View source». Un `label` en el JSON las sustituye.
 - Se omiten imágenes ausentes (`image: null`) y enlaces no configurados; sin email no se muestra «correo».

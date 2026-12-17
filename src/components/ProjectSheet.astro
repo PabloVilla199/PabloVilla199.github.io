@@ -1,63 +1,44 @@
 ---
 /**
- * Ficha de un proyecto con su pestaña activa.
- *  - variant "full": página propia (/es/proyectos/<id>/, /en/projects/<id>/): resumen, apartado propio
- *    (`highlight`, si existe), contexto, aportaciones, tecnologías con icono y enlaces.
- *  - variant "compact": portada (proyectos destacados): resumen, tecnologías, enlaces y acceso a la ficha.
- *  - `tabs`: ids de los proyectos que comparten la ficha (destacados de la portada). Cada ficha repite la
- *    misma barra de pestañas con la suya activa; sin JS son enlaces a cada ficha (apiladas) y con JS
- *    ui.ts muestra solo la elegida.
+ * Ficha completa de un proyecto: resumen, apartado propio (`highlight`, si existe), contexto, aportaciones,
+ * tecnologías con icono y enlaces. Cada ficha repite la barra con las pestañas de todos los proyectos y la
+ * suya activa: sin JS son enlaces a cada ficha (apiladas); con JS, ui.ts muestra solo la elegida.
  * Se omiten la imagen, el apartado, el contexto o los enlaces que no estén configurados.
  */
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import TechList from './TechList.astro';
-import { projectUrl, t, ui, type Lang } from '../i18n/ui';
+import { projectAnchor, t, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
   project: CollectionEntry<'projects'>;
-  variant?: 'full' | 'compact';
-  /** Proyectos que comparten esta ficha como pestañas (incluido este). */
-  tabs?: string[];
+  /** ids de todos los proyectos, en orden (pestañas). */
+  tabs: string[];
 }
-const { lang, project, variant = 'full', tabs = [] } = Astro.props;
-const tabbed = tabs.length > 1;
-const panelId = (id: string) => 'panel-' + id;
+const { lang, project, tabs } = Astro.props;
 const s = ui[lang];
 const p = project.data;
-const full = variant === 'full';
-const Heading = full ? 'h1' : 'h3';
-const Sub = full ? 'h2' : 'h4';
 const titleId = 'sheet-' + project.id;
 const links = p.links.map((l) => ({ ...l, text: l.label ? t(l.label, lang) : s.linkLabels[l.kind] }));
 const primary = links[0];
 const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
 ---
-<article class:list={['sheet', `sheet--${variant}`]} aria-labelledby={titleId} id={tabbed ? panelId(project.id) : undefined} data-sheet-panel={tabbed ? project.id : undefined}>
-  {tabbed ? (
-    <nav class="sheet__tabs" aria-label={s.featuredTabs}>
-      {tabs.map((id) => (
-        <a
-          class="sheet__tab mono"
-          href={'#' + panelId(id)}
-          aria-current={id === project.id ? 'true' : undefined}
-          data-sheet-tab={id}
-        >
-          <svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" /></svg>
-          {id}
-        </a>
-      ))}
-    </nav>
-  ) : (
-    <div class="sheet__tabs" aria-hidden="true">
-      <span class="sheet__tab mono">
-        <svg viewBox="0 0 16 16" width="13" height="13"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" /></svg>
-        {project.id}
-      </span>
-    </div>
-  )}
+<article class="sheet" aria-labelledby={titleId} id={projectAnchor(project.id)} data-sheet-panel={project.id}>
+  <nav class="sheet__tabs" aria-label={s.projectTabs}>
+    {tabs.map((id) => (
+      <a
+        class="sheet__tab mono"
+        href={'#' + projectAnchor(id)}
+        aria-current={id === project.id ? 'true' : undefined}
+        data-sheet-tab={id}
+      >
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" /></svg>
+        {id}
+      </a>
+    ))}
+  </nav>
 
   <div class="sheet__body">
     {p.image && (
@@ -77,31 +58,31 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
     )}
 
     <header class="sheet__head">
-      <Heading class="sheet__title" id={titleId}>
+      <h3 class="sheet__title" id={titleId}>
         {t(p.title, lang)}
         <span class="sheet__line" aria-hidden="true" data-sheet-line></span>
-      </Heading>
+      </h3>
       <p class="lead sheet__summary">{t(p.summary, lang)}</p>
     </header>
 
-    {full && p.highlight && (
+    {p.highlight && (
       <section class="sheet__block sheet__highlight" aria-labelledby={titleId + '-highlight'}>
-        <Sub class="sheet__subtitle mono" id={titleId + '-highlight'}>{t(p.highlight.title, lang)}</Sub>
+        <h4 class="sheet__subtitle mono" id={titleId + '-highlight'}>{t(p.highlight.title, lang)}</h4>
         <p class="prose">{t(p.highlight.body, lang)}</p>
       </section>
     )}
 
-    {full && (p.context || p.work.length > 0) && (
+    {(p.context || p.work.length > 0) && (
       <div class="sheet__detail">
         {p.context && (
           <section class="sheet__block">
-            <Sub class="sheet__subtitle mono">{s.context}</Sub>
+            <h4 class="sheet__subtitle mono">{s.context}</h4>
             <p class="prose">{t(p.context, lang)}</p>
           </section>
         )}
         {p.work.length > 0 && (
           <section class="sheet__block">
-            <Sub class="sheet__subtitle mono">{s.work}</Sub>
+            <h4 class="sheet__subtitle mono">{s.work}</h4>
             <ul class="prose sheet__work">
               {p.work.map((w) => <li>{t(w, lang)}</li>)}
             </ul>
@@ -110,10 +91,10 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
       </div>
     )}
 
-    {(p.stack.length > 0 || links.length > 0 || !full) && (
+    {(p.stack.length > 0 || links.length > 0) && (
       <footer class="sheet__foot">
         <TechList items={p.stack} label={s.techLabel} />
-        {(links.length > 0 || !full) && <ul class="link-list sheet__links">
+        {links.length > 0 && <ul class="link-list sheet__links">
           {links.map((l) => (
             <li>
               <a class="sheet__link" href={l.url}>
@@ -122,9 +103,6 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
               </a>
             </li>
           ))}
-          {!full && (
-            <li><a href={projectUrl(lang, project.id)}>{s.openSheet}<span class="visually-hidden">: {t(p.title, lang)}</span></a></li>
-          )}
         </ul>}
       </footer>
     )}
@@ -139,8 +117,10 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
     background: var(--color-bg);
   }
 
+  /* Si no caben en una línea, las pestañas pasan a la siguiente: todos los proyectos quedan a la vista */
   .sheet__tabs {
     display: flex;
+    flex-wrap: wrap;
     background: var(--color-surface);
     border-bottom: var(--rule);
     border-radius: 4px 4px 0 0;
@@ -152,48 +132,35 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
     align-items: center;
     gap: var(--space-2);
     max-width: 100%;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding-inline: var(--space-4);
-    background: var(--color-bg);
-    color: var(--color-text);
-    box-shadow: inset 0 2px 0 var(--color-accent);
     border-inline-end: var(--rule);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* Pestañas entre fichas destacadas: la inactiva sobre la superficie, sin filete */
-  a.sheet__tab {
     color: var(--color-text-soft);
     text-decoration: none;
+    overflow-wrap: anywhere;
   }
 
-  a.sheet__tab:not([aria-current]) {
-    background: transparent;
-    box-shadow: none;
-  }
-
-  a.sheet__tab:not([aria-current]) svg {
-    color: currentColor;
-  }
-
-  a.sheet__tab:not([aria-current]):hover {
+  .sheet__tab:hover {
     color: var(--color-text);
     background: color-mix(in srgb, var(--color-bg) 50%, transparent);
   }
 
-  a.sheet__tab[aria-current] {
+  .sheet__tab[aria-current] {
     color: var(--color-text);
+    background: var(--color-bg);
+    box-shadow: inset 0 2px 0 var(--color-accent);
   }
 
-  a.sheet__tab:focus-visible {
+  .sheet__tab:focus-visible {
     outline-offset: -3px;
+  }
+
+  .sheet__tab[aria-current] svg {
+    color: var(--color-accent);
   }
 
   .sheet__tab svg {
     flex: none;
-    color: var(--color-accent);
   }
 
   .sheet__body {
@@ -252,14 +219,10 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
   .sheet__title {
     position: relative;
     padding-bottom: var(--space-3);
-    font-size: var(--text-h2);
+    font-size: var(--text-h3);
     font-variation-settings: 'opsz' 48;
     letter-spacing: -0.01em;
     max-width: 24ch;
-  }
-
-  .sheet--compact .sheet__title {
-    font-size: var(--text-h3);
   }
 
   .sheet__line {
@@ -274,11 +237,6 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
 
   .sheet__summary {
     margin-top: var(--space-4);
-  }
-
-  .sheet--compact .sheet__summary {
-    font-size: var(--text-base);
-    color: var(--color-text-soft);
   }
 
   .sheet__detail {

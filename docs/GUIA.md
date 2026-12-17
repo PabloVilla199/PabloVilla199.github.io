@@ -17,9 +17,10 @@ Requiere Node 22.12 o superior.
 | Página | Español | Inglés |
 | --- | --- | --- |
 | Portada | `/es/` | `/en/` |
-| Ficha de proyecto | `/es/proyectos/<id>/` | `/en/projects/<id>/` |
+| Ficha de proyecto (dentro de la portada) | `/es/#panel-<id>` | `/en/#panel-<id>` |
 
 `/` redirige a `/es/`. El `id` de cada proyecto (en `projects.json`) es el mismo en los dos idiomas.
+Las direcciones anteriores (`/es/proyectos/<id>/`, `/en/projects/<id>/`) redirigen a la ficha.
 
 ## Dónde editar
 
@@ -28,7 +29,7 @@ Requiere Node 22.12 o superior.
 | Nombre, titular, bio, formación, ubicación, enlaces (GitHub, LinkedIn, email opcional) | `src/content/profile.json` |
 | Experiencia (un objeto por puesto, en orden de aparición; `logo` opcional) | `src/content/experience.json` |
 | Logotipos de empresas y centros | `src/assets/logos/` |
-| Proyectos (`"featured": true` para destacarlos en la portada) | `src/content/projects.json` |
+| Proyectos (una pestaña por proyecto, en el orden del archivo) | `src/content/projects.json` |
 | Imágenes (foto y capturas) | `src/assets/` (en el JSON: `"../assets/carpeta/archivo.jpg"`) |
 | Textos de la interfaz en ambos idiomas (menú, etiquetas, contacto…) | `src/i18n/ui.ts` |
 | Iconos de tecnologías (qué icono corresponde a cada tecnología) | `src/data/tech.ts` |
@@ -63,7 +64,6 @@ Ejemplo de proyecto:
   },
   "stack": ["TypeScript"],
   "links": [{ "kind": "source", "url": "https://github.com/…" }],
-  "featured": false,
   "image": {
     "src": "../assets/projects/captura.png",
     "alt": { "es": "Qué muestra la imagen", "en": "What the image shows" }

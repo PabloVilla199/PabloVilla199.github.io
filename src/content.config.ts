@@ -109,8 +109,6 @@ const projects = defineCollection({
       links: z
         .array(z.object({ kind: z.enum(['publicWebsite', 'source']), url: z.url(), label: optional(localized) }))
         .default([]),
-      /** Destacados en la portada. */
-      featured: z.boolean().default(false),
       image: optional(
         z.object({
           src: image(),

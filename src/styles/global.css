@@ -19,6 +19,13 @@ html {
   scrollbar-color: var(--color-rule) var(--color-bg);
 }
 
+/* En móvil la barra tiene dos filas (marca y pestañas) */
+@media (max-width: 47.99rem) {
+  html {
+    scroll-padding-top: calc(var(--bar-h) * 2 + var(--space-4));
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

@@ -13,7 +13,7 @@ export async function getExperience() {
   return (await getCollection('experience')).sort(byOrder);
 }
 
-/** Los `id` forman la URL de cada ficha (/es/proyectos/<id>/, /en/projects/<id>/). */
+/** Los `id` forman el ancla de cada ficha (/es/#panel-<id>) y su dirección anterior (/es/proyectos/<id>/). */
 export async function getProjects() {
   const projects = (await getCollection('projects')).sort(byOrder);
   for (const p of projects) {
@@ -23,9 +23,3 @@ export async function getProjects() {
   }
   return projects;
 }
-
-/** Proyectos destacados en la portada (o el primero si ninguno lo está). */
-export const pickFeatured = <T extends { data: { featured: boolean } }>(items: T[]) => {
-  const featured = items.filter((p) => p.data.featured);
-  return featured.length > 0 ? featured : items.slice(0, 1);
-};

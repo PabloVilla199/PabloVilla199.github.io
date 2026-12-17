@@ -28,9 +28,9 @@ Anchos: **390 px** (móvil) y **1440 px** (escritorio). Revisa en ambos:
   dibujo «Zaragoza, trazo a trazo» a la derecha (debajo de la presentación en móvil).
 - Marca: el monograma se reconoce en la cabecera (30 px) y en el favicon.
 - Experiencia: fechas en columna estrecha en escritorio, apiladas en móvil.
-- Proyectos: explorador estrecho + ficha con pestaña activa; en móvil el índice va encima de la ficha.
-- Abre **un enlace directo** a una ficha (`/es/proyectos/<id>/`, `/en/projects/<id>/`): pestaña con su nombre, entrada del explorador
-  con `aria-current="page"`, «Proyectos» activa en la barra, `<title>` del proyecto, un único `h1`.
+- Proyectos: explorador estrecho + ficha completa con una pestaña por proyecto; en móvil, solo las pestañas.
+- Abre **un enlace directo** a una ficha (`/es/#panel-<id>`) y una dirección anterior (`/es/proyectos/<id>/`): ficha y
+  entrada del explorador activas, pestañas visibles bajo la barra, y se puede subir hasta Experiencia y Sobre mí.
 - Pie: apartado Contacto accesible en todas las páginas.
 
 Desbordamiento horizontal (debe dar `[]` y `scrollWidth === clientWidth`):
@@ -43,7 +43,7 @@ const w = document.documentElement.clientWidth;
 
 - `/` redirige a `/es/`. En `/es/…` y `/en/…`, `<html lang>` coincide con el idioma y hay `hreflang` es/en/x-default.
 - El control de idioma muestra el idioma de destino y lleva a la misma página: desde una ficha
-  (`/es/proyectos/<id>/` ↔ `/en/projects/<id>/`) prueba **los dos sentidos**; desde la portada con ancla,
+  (`/es/#panel-<id>` ↔ `/en/#panel-<id>`) prueba **los dos sentidos**; desde la portada con ancla,
   `/es/#experiencia` → `/en/#experience`.
 - Todo traducido: pestañas, títulos de página, descripción, fechas («Actualidad» / «Present»), etiquetas de enlaces
   («Ver web» / «Visit website», «Ver código» / «View source»), contacto, «Cerrar» / «Close», textos alternativos
@@ -101,7 +101,6 @@ const w = document.documentElement.clientWidth;
 Prueba editando temporalmente los JSON (y restáuralos después):
 - Título de proyecto muy largo y nombre de empresa largo: sin desbordes, saltos de línea limpios.
 - Proyecto con imagen + pie, sin imagen, sin enlaces, sin `decision`.
-- Ningún proyecto con `featured`: se destaca el primero.
 - Perfil sin foto / con foto; sin enlaces (en dev aparece un aviso en el pie; el panel lo indica) / con los tres.
 - Proyecto sin enlaces (ReservAda), sin imagen y con título sin traducir (DreamyURL).
 - Experiencia sin `end` («actualidad») y sin `contributions`.

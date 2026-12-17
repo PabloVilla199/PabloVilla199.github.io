@@ -1,17 +1,14 @@
 ---
-/** Índice estrecho tipo explorador de archivos: una entrada por proyecto (id + resumen), generada desde los datos. */
+/** Índice estrecho tipo explorador de archivos: una entrada por proyecto (id + resumen), generada desde los datos.
+ *  ui.ts marca con aria-current la ficha abierta. */
 import type { CollectionEntry } from 'astro:content';
 import { projectUrl, t, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
   items: CollectionEntry<'projects'>[];
-  /** ids de los proyectos abiertos en el área de fichas */
-  openIds?: string[];
-  /** true si la página actual ES la ficha del proyecto abierto (aria-current="page") */
-  isDetail?: boolean;
 }
-const { lang, items, openIds = [], isDetail = false } = Astro.props;
+const { lang, items } = Astro.props;
 const s = ui[lang];
 ---
 <nav class="explorer" aria-label={s.explorerLabel}>
@@ -20,16 +17,9 @@ const s = ui[lang];
     {s.explorerRoot}
   </p>
   <ul role="list">
-    {items.map(({ id, data: p }) => {
-      const open = openIds.includes(id);
-      return (
+    {items.map(({ id, data: p }) => (
         <li>
-          <a
-            class="explorer__item"
-            href={projectUrl(lang, id)}
-            aria-current={open && isDetail ? 'page' : undefined}
-            data-open={open ? '' : undefined}
-          >
+          <a class="explorer__item" href={projectUrl(lang, id)} data-explorer-item={id}>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" /></svg>
             <span class="explorer__text">
               <span class="explorer__name mono">{id}</span>
@@ -38,8 +28,7 @@ const s = ui[lang];
             </span>
           </a>
         </li>
-      );
-    })}
+    ))}
   </ul>
 </nav>
 
@@ -111,16 +100,16 @@ const s = ui[lang];
     outline-offset: -3px;
   }
 
-  .explorer__item[data-open] {
+  .explorer__item[aria-current] {
     background: var(--color-bg);
     color: var(--color-text);
   }
 
-  .explorer__item[data-open] svg {
+  .explorer__item[aria-current] svg {
     color: var(--color-accent);
   }
 
-  .explorer__item[data-open]::before {
+  .explorer__item[aria-current]::before {
     content: '';
     position: absolute;
     inset: 0 auto 0 0;

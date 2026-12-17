@@ -1,9 +1,7 @@
 ---
 /**
- * Apartado Proyectos: explorador estrecho + fichas abiertas.
- * En la portada abre los proyectos destacados como pestañas de una misma ficha compacta; en la página de un
- * proyecto, su ficha completa.
- * En móvil el índice queda encima de las fichas.
+ * Apartado Proyectos de la portada: explorador estrecho + una ficha completa con una pestaña por proyecto.
+ * El explorador y las pestañas eligen la misma ficha (src/scripts/ui.ts). Sin JS, las fichas quedan apiladas.
  */
 import type { CollectionEntry } from 'astro:content';
 import ProjectExplorer from './ProjectExplorer.astro';
@@ -13,38 +11,21 @@ import { sectionIds, ui, type Lang } from '../i18n/ui';
 interface Props {
   lang: Lang;
   items: CollectionEntry<'projects'>[];
-  open: CollectionEntry<'projects'>[];
-  isDetail?: boolean;
 }
-const { lang, items, open, isDetail = false } = Astro.props;
-const TitleTag = isDetail ? 'p' : 'h2';
+const { lang, items } = Astro.props;
+const ids = items.map((p) => p.id);
 ---
-<section
-  class:list={['section page workspace', { 'workspace--detail': isDetail }]}
-  id={sectionIds[lang].projects}
-  aria-labelledby="projects-title"
->
+<section class="section page workspace" id={sectionIds[lang].projects} aria-labelledby="projects-title">
   <div class="workspace__side">
-    <TitleTag class="section__title workspace__title" id="projects-title">{ui[lang].nav.projects}</TitleTag>
-    <ProjectExplorer lang={lang} items={items} openIds={open.map((p) => p.id)} isDetail={isDetail} />
+    <h2 class="section__title workspace__title" id="projects-title">{ui[lang].nav.projects}</h2>
+    <div class="workspace__explorer"><ProjectExplorer lang={lang} items={items} /></div>
   </div>
   <div class="workspace__sheets">
-    {open.map((project) => (
-      <ProjectSheet
-        lang={lang}
-        project={project}
-        variant={isDetail ? 'full' : 'compact'}
-        tabs={isDetail ? [] : open.map((p) => p.id)}
-      />
-    ))}
+    {items.map((project) => <ProjectSheet lang={lang} project={project} tabs={ids} />)}
   </div>
 </section>
 
 <style>
-  .workspace--detail {
-    padding-top: var(--space-7);
-  }
-
   .workspace__side {
     display: grid;
     gap: var(--space-5);
@@ -57,6 +38,13 @@ const TitleTag = isDetail ? 'p' : 'h2';
     gap: var(--space-6);
     min-width: 0;
     align-content: start;
+  }
+
+  /* En móvil bastan las pestañas: el índice repetiría justo encima la misma lista */
+  @media (max-width: 55.99rem) {
+    :global(.js) .workspace__explorer {
+      display: none;
+    }
   }
 
   @media (min-width: 56rem) {

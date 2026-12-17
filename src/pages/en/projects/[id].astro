@@ -1,14 +1,13 @@
 ---
-/** /en/projects/<id>/: una página por proyecto de projects.json. */
+/** /en/projects/<id>/: dirección anterior de cada ficha; redirige a su pestaña en la portada. */
 import type { GetStaticPaths } from 'astro';
-import ProjectPage from '../../../views/ProjectPage.astro';
+import { projectUrl } from '../../../i18n/ui';
 import { getProjects } from '../../../lib/content';
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
-  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+  return projects.map((project) => ({ params: { id: project.id } }));
 }) satisfies GetStaticPaths;
 
-const { project } = Astro.props;
+return Astro.redirect(projectUrl('en', Astro.params.id), 301);
 ---
-<ProjectPage lang="en" project={project} />

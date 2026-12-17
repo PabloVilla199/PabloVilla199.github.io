@@ -17,12 +17,13 @@ export const sectionIds = {
 } as const;
 export type SectionKey = keyof (typeof sectionIds)['es'];
 
-const projectSegment = { es: 'proyectos', en: 'projects' } as const;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export const homeUrl = (lang: Lang, section?: SectionKey) =>
   `${base}/${lang}/${section ? `#${sectionIds[lang][section]}` : ''}`;
-export const projectUrl = (lang: Lang, id: string) => `${base}/${lang}/${projectSegment[lang]}/${id}/`;
+/** Ancla de la ficha de un proyecto en la portada (igual en los dos idiomas; ui.ts reconoce el prefijo). */
+export const projectAnchor = (id: string) => `panel-${id}`;
+export const projectUrl = (lang: Lang, id: string) => `${base}/${lang}/#${projectAnchor(id)}`;
 export const assetUrl = (path: string) => `${base}${path}`;
 export const otherLang = (lang: Lang): Lang => (lang === 'es' ? 'en' : 'es');
 
@@ -47,9 +48,7 @@ export const ui = {
     gradeLabel: 'Nota',
     linkLabels: { publicWebsite: 'Ver web', source: 'Ver código' },
     externalHint: '(sitio externo)',
-    openSheet: 'Abrir ficha',
-    featuredTabs: 'Proyectos destacados',
-    featuredNote: 'Proyectos destacados',
+    projectTabs: 'Fichas de proyecto',
     contactTitle: 'Dónde encontrarme',
     newTab: '(se abre en una pestaña nueva)',
     contactLabels: { github: 'GitHub', linkedin: 'LinkedIn', email: 'Gmail' },
@@ -88,9 +87,7 @@ export const ui = {
     gradeLabel: 'Grade',
     linkLabels: { publicWebsite: 'Visit website', source: 'View source' },
     externalHint: '(external site)',
-    openSheet: 'Open project',
-    featuredTabs: 'Featured projects',
-    featuredNote: 'Featured projects',
+    projectTabs: 'Project sheets',
     contactTitle: 'Where to find me',
     newTab: '(opens in a new tab)',
     contactLabels: { github: 'GitHub', linkedin: 'LinkedIn', email: 'Gmail' },
