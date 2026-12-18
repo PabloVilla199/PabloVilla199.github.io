@@ -139,7 +139,8 @@ Paleta oscura de verde petróleo con acento verde azulado (inspirado en VS Code)
    - Cada torre del Pilar es un proyecto: los CUATRO PRIMEROS de `projects.json`. Al señalarla se ilumina y muestra su
      id; al pulsarla la cámara se acerca y se abre una ventana (`<dialog>`) con `ProjectSheet compact`. Cerrar la
      ventana vuelve a la vista general. Pulsar el Pilar o el puente los acerca (`CLOSEUPS`, zonas en `AREAS`); se
-     vuelve con «Volver», Escape, o pulsando de nuevo o fuera. En la vista del Pilar se ven los cuatro rótulos.
+     vuelve con «Volver», Escape, o pulsando de nuevo o fuera. En la vista del Pilar se ven los rótulos
+     de las torres; manda la más cercana a la cámara, que oculta los de detrás que pisaría (`placeTips`).
    - Leones sobre los cuatro pedestales del puente, por piezas (`lion()`): torso, patas, melena, cabeza y cola.
    - La escena es enfocable (role="button"): Intro/Espacio redibujan, igual que pulsar fuera de los edificios. Los
      botones equivalentes (`.scene__keys`) solo se ven mientras tienen el foco del teclado.

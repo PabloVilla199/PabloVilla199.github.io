@@ -386,15 +386,28 @@ async function setup(root: HTMLElement): Promise<void> {
   const tips = [...root.querySelectorAll<HTMLElement>('[data-scene-tip]')];
   let selected = -1;
   let hovered = -1;
-  const placeTips = () =>
-    tips.forEach((tip, i) => {
-      const show = i !== selected && (i === hovered || root.dataset.view === 'pilar');
+  const towerAt = new THREE.Vector3();
+  const towerDistance = (i: number) => towerAt.set(TOWERS[i].x, 2.4, TOWERS[i].z).distanceToSquared(camera.position);
+  /** Manda la torre más cercana a la cámara: su rótulo va encima y oculta los de detrás que pisaría. */
+  const placeTips = () => {
+    const placed: { left: number; right: number; top: number; bottom: number }[] = [];
+    const nearestFirst = tips.map((tip, i) => ({ tip, i, distance: towerDistance(i) })).sort((a, b) => a.distance - b.distance);
+    nearestFirst.forEach(({ tip, i }, rank) => {
+      let show = i !== selected && (i === hovered || root.dataset.view === 'pilar');
+      if (show) {
+        const at = toScreen([TOWERS[i].x, 2.4, TOWERS[i].z]);
+        const half = tip.offsetWidth / 2;
+        const x = clamp(at.x, half, stage.clientWidth - half);
+        const y = Math.max(at.y, 28);
+        const box = { left: x - half, right: x + half, top: y - tip.offsetHeight, bottom: y };
+        show = !placed.some((p) => box.left < p.right && box.right > p.left && box.top < p.bottom && box.bottom > p.top);
+        if (show) placed.push(box);
+        tip.style.zIndex = String(tips.length - rank);
+        tip.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+      }
       tip.toggleAttribute('data-show', show);
-      if (!show) return;
-      const { x, y } = toScreen([TOWERS[i].x, 2.4, TOWERS[i].z]);
-      const half = tip.offsetWidth / 2;
-      tip.style.transform = `translate(${clamp(x, half, stage.clientWidth - half).toFixed(1)}px, ${Math.max(y, 28).toFixed(1)}px) translate(-50%, -100%)`;
     });
+  };
   const paintTowers = () => towerMaterials.forEach((m, i) => m.color.copy(i === selected || i === hovered ? light : accent));
   const point = (hit: Hit) => {
     hovered = hit?.to === 'towers' ? hit.index : -1;
