@@ -15,7 +15,8 @@ Navegación inspirada en los editores de código (interpretación propia, no una
 
 ## Rutas e idiomas
 
-- `/` redirige a `/es/` (español = idioma de entrada; `redirects` en `astro.config.mjs`).
+- `/` muestra la portada en español (idioma de entrada, `src/pages/index.astro`); su `canonical` es `/es/`. Sin
+  redirección: GitHub Pages solo admite redirecciones por HTML, que enseñaban un momento una página en blanco.
 - `/es/` y `/en/`: única página por idioma (Sobre mí, Experiencia, Proyectos, pie con Contacto).
 - `/es/#panel-<id>` y `/en/#panel-<id>`: ficha de un proyecto dentro de la portada (mismo `id` en ambos idiomas).
   Las direcciones anteriores, `/es/proyectos/<id>/` y `/en/projects/<id>/`, redirigen a su ficha.

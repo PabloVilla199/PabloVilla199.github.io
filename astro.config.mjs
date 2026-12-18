@@ -10,15 +10,10 @@ import { defineConfig } from 'astro/config';
  */
 const site = process.env.SITE_URL ?? 'https://pablovilla199.github.io';
 const base = process.env.BASE_PATH ?? '/';
-const prefix = base.replace(/\/$/, '');
 
 export default defineConfig({
   site,
   base,
   output: 'static',
   trailingSlash: 'always',
-  // El español es el idioma de entrada: la raíz redirige a /es/.
-  redirects: {
-    '/': `${prefix}/es/`,
-  },
 });
