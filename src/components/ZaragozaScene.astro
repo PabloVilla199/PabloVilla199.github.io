@@ -1,32 +1,48 @@
 ---
 /**
  * «Zaragoza, trazo a trazo»: maqueta 3D lineal (Three.js + Anime.js, src/scripts/zaragoza-scene.ts).
- * - La propia escena es el control (rol de botón, enfocable): clic/toque o Intro/Espacio dibujan la escena
- *   completa (Ebro → Puente de Piedra → Pilar) y al final entra la firma. El siguiente clic
- *   vuelve a dibujar. Arrastrar orbita la cámara; con el foco, las flechas izquierda/derecha la giran.
- * - Antes de empezar se muestra una invitación discreta («Haz clic para dibujar» / «Toca para dibujar»).
+ * - Invita a pulsar y, si nadie pulsa, se dibuja sola a los 5 s (Ebro → Puente de Piedra → Pilar); al final se
+ *   enciende la ciudad y entran la firma y «Zaragoza». Arrastrar orbita la cámara; con el foco, las flechas la giran.
+ * - Ya dibujada, cada torre del Pilar abre una ventana con un proyecto: los cuatro primeros de projects.json, con la
+ *   misma ficha del apartado Proyectos en versión breve (ProjectSheet `compact`). El puente y el Pilar se ven de cerca.
+ * - Los botones equivalentes solo se muestran al llegar a ellos con el teclado.
  * - Sin JavaScript o sin WebGL se muestra la versión estática: el mismo dibujo proyectado en SVG, con firma.
  * Datos de la maqueta: src/data/zaragoza3d.ts.
  */
-import { PARTS, SIGNATURE, VIEW, project, signatureAnchor, type Polyline } from '../data/zaragoza3d';
+import { GLINTS, PARTS, SIGNATURE, TOWERS, WINDOWS, isVisible, project, type Polyline, type Vec3 } from '../data/zaragoza3d';
+import ProjectSheet from './ProjectSheet.astro';
 import { ui, type Lang } from '../i18n/ui';
+import { getProjects } from '../lib/content';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const s = ui[lang].scene;
+const projects = (await getProjects()).slice(0, TOWERS.length);
 
-// Versión estática: proyección del encuadre inicial.
+// Versión estática: proyección del encuadre inicial, sin los tramos que tapan los edificios.
 const toPoints = (line: Polyline) => line.map((v) => project(v).join(',')).join(' ');
+const visibleRuns = (line: Polyline): Polyline[] => {
+  const dense = line.flatMap((b, i): Vec3[] => {
+    if (!i) return [b];
+    const a = line[i - 1];
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.08));
+    return Array.from({ length: n }, (_, k) => [0, 1, 2].map((c) => a[c] + ((b[c] - a[c]) * (k + 1)) / n) as unknown as Vec3);
+  });
+  const runs: Polyline[] = [[]];
+  dense.forEach((v) => (isVisible(v) ? runs[runs.length - 1].push(v) : runs.push([])));
+  return runs.filter((run) => run.length > 1);
+};
 const staticLines = PARTS.flatMap((part) => [
-  ...part.lines.map((l) => ({ tone: part.tone, points: toPoints(l) })),
-  ...(part.faintLines ?? []).map((l) => ({ tone: 'faint' as const, points: toPoints(l) })),
+  ...part.lines.flatMap(visibleRuns).map((l) => ({ tone: part.tone, points: toPoints(l) })),
+  ...(part.faintLines ?? []).flatMap(visibleRuns).map((l) => ({ tone: 'faint' as const, points: toPoints(l) })),
+  ...(part.id === 'pilar' ? GLINTS.flatMap(visibleRuns).map((l) => ({ tone: 'light' as const, points: toPoints(l) })) : []),
 ]);
+const litWindows = WINDOWS.filter((w) => w.every(isVisible)).map(toPoints);
 const allPoints = PARTS.flatMap((p) => [...p.lines, ...(p.faintLines ?? [])]).flat().map((v) => project(v));
-const sig = project(signatureAnchor(VIEW.azimuth));
 const xs = allPoints.map((p) => p[0]);
-const ys = [...allPoints.map((p) => p[1]), sig[1] + 0.85];
+const ys = allPoints.map((p) => p[1]);
 const pad = 0.35;
 const minX = Math.min(...xs) - pad;
 const minY = Math.min(...ys) - pad;
@@ -46,19 +62,42 @@ const labels = {
   <div class="scene__stage" data-scene-stage data-action={s.action}>
     <!-- Versión estática (sin JS o sin WebGL) -->
     <svg class="scene__static" viewBox={viewBox} role="img" aria-label={s.ariaDone} data-scene-static>
+      {litWindows.map((points) => <polygon class="scene__window" points={points} />)}
       {staticLines.map((l) => <polyline class={`scene__line scene__line--${l.tone}`} points={l.points} />)}
-      <text class="scene__static-signature" x={sig[0]} y={sig[1] + 0.6} text-anchor="middle">{SIGNATURE}</text>
     </svg>
     <!-- Visor 3D: el script inserta aquí el canvas -->
     <div class="scene__canvas" data-scene-canvas></div>
-    <span class="scene__signature" aria-hidden="true" data-scene-signature><span data-scene-signature-inner>{SIGNATURE}</span></span>
-    <!-- Invitación inicial: el texto cambia según el tipo de puntero (CSS) -->
-    <span class="scene__invite mono" aria-hidden="true" data-scene-invite>
-      <span class="scene__pulse"></span>
-      <span class="scene__invite-click">{s.inviteClick}</span>
-      <span class="scene__invite-tap">{s.inviteTap}</span>
-    </span>
+    <!-- Rótulos de las torres (los coloca el script) e invitación inicial -->
+    {projects.map((p) => <span class="scene__tip mono" aria-hidden="true" data-scene-tip>{p.id}</span>)}
+    <button type="button" class="scene__back mono" data-scene-back>{s.back}</button>
+    <span class="scene__invite" aria-hidden="true">{s.invite}</span>
   </div>
+
+  <div class="scene__keys mono" role="group" aria-label={s.views}>
+    {projects.map((p, i) => <button type="button" data-scene-go="towers" data-index={i}>{p.id}</button>)}
+    <button type="button" data-scene-go="bridge">{s.bridge}</button>
+    <button type="button" data-scene-go="pilar">{s.pilar}</button>
+    <button type="button" data-scene-redraw>{s.redraw}</button>
+  </div>
+
+  <p class="scene__city scene__signature" data-scene-signature>{SIGNATURE}</p>
+  <p class="scene__hint">
+    {projects.length > 0 && <span>{s.hint}</span>}
+    <span>{s.hintMore}</span>
+  </p>
+
+  <!-- Ventana del proyecto de la torre elegida: pestañas + la ficha de Proyectos en versión breve -->
+  <dialog class="scene__dialog" aria-label={ui[lang].nav.projects} data-scene-dialog>
+    <div class="scene__tabs mono">
+      {projects.map((p) => <button type="button" data-scene-tab aria-pressed="false">{p.id}</button>)}
+      <button type="button" class="scene__close" data-scene-close>{ui[lang].close}</button>
+    </div>
+    {projects.map((p) => (
+      <div data-scene-project={p.id} hidden>
+        <ProjectSheet lang={lang} project={p} compact />
+      </div>
+    ))}
+  </dialog>
 
   <p class="visually-hidden" id="scene-help">{s.label}</p>
   <p class="visually-hidden" id="scene-desc" aria-live="polite" data-scene-progress>{s.ariaStart}</p>
@@ -102,7 +141,7 @@ const labels = {
 
   .scene__line {
     fill: none;
-    stroke-width: 0.03;
+    stroke-width: 0.022;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -120,11 +159,13 @@ const labels = {
     stroke-opacity: 0.4;
   }
 
-  .scene__static-signature {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 0.42px;
-    fill: var(--color-text);
+  .scene__line--light {
+    stroke: var(--color-light);
+    stroke-opacity: 0.7;
+  }
+
+  .scene__window {
+    fill: var(--color-light);
   }
 
   .scene__canvas {
@@ -140,30 +181,14 @@ const labels = {
     cursor: grabbing;
   }
 
+  .scene__canvas[data-hit] {
+    cursor: pointer;
+  }
+
   .scene__canvas :global(canvas) {
     display: block;
     width: 100%;
     height: 100%;
-  }
-
-  /* Firma anclada a la maqueta (el script la coloca proyectando un punto 3D) */
-  .scene__signature {
-    position: absolute;
-    left: 0;
-    top: 0;
-    display: none;
-    pointer-events: none;
-    white-space: nowrap;
-    font-size: var(--text-h3);
-    font-style: italic;
-    font-variation-settings: 'opsz' 36;
-    color: var(--color-text);
-    will-change: transform;
-  }
-
-  .scene__signature > span {
-    display: inline-block;
-    opacity: 0;
   }
 
   /* Visor listo: se oculta la versión estática */
@@ -171,8 +196,7 @@ const labels = {
     display: none;
   }
 
-  .scene[data-ready] .scene__canvas,
-  .scene[data-ready] .scene__signature {
+  .scene[data-ready] .scene__canvas {
     display: block;
   }
 
@@ -180,62 +204,198 @@ const labels = {
     visibility: hidden;
   }
 
-  /* Invitación: discreta, dentro de la escena; desaparece al empezar a dibujar. */
+  /* Invitación: texto pequeño con la letra de «Zaragoza» y «Pablo Villa», sin botón; desaparece al dibujar. */
   .scene__invite {
     position: absolute;
     left: 50%;
-    bottom: 12%;
+    top: 50%;
     display: none;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-style: italic;
+    font-weight: 340;
+    font-variation-settings: 'opsz' 36;
+    color: var(--color-text-soft);
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+  }
+
+  .scene[data-ready]:not([data-started]) .scene__invite {
+    display: block;
+  }
+
+  /* Rótulo de cada torre (lo coloca el script) */
+  .scene__tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--color-accent);
+    border-radius: 3px;
+    background: var(--color-surface);
     color: var(--color-text);
     font-size: var(--text-xs);
     white-space: nowrap;
     pointer-events: none;
-    transform: translateX(-50%);
+    visibility: hidden;
   }
 
-  .scene[data-ready]:not([data-started]) .scene__invite {
-    display: inline-flex;
+  .scene__tip[data-show] {
+    visibility: visible;
   }
 
-  .scene__pulse {
-    position: relative;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--color-accent);
+  /* De cerca, el dibujo se desvanece en los bordes del visor en vez de cortarse */
+  .scene[data-view] .scene__canvas {
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(transparent, #000 8%, #000 92%, transparent);
+    mask-composite: intersect;
+  }
+
+  .scene__back {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: none;
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
+    border: var(--rule);
+    border-radius: 3px;
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  .scene[data-view='bridge'] .scene__back,
+  .scene[data-view='pilar'] .scene__back {
+    display: block;
+  }
+
+  /* Alternativa con teclado a pulsar sobre la maqueta: solo se ve mientras tiene el foco */
+  .scene__keys {
+    display: none;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .scene[data-drawn] .scene__keys {
+    display: flex;
+  }
+
+  .scene__keys:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .scene__keys button,
+  .scene__tabs button {
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
+    border: 0;
+    background: none;
+    color: var(--color-text-soft);
+    font: inherit;
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  .scene__keys button:hover,
+  .scene__tabs button:hover {
+    color: var(--color-text);
+  }
+
+  /* Firma: igual que «Zaragoza», fija y centrada bajo la maqueta */
+  .scene .scene__signature {
+    margin-top: calc(-1 * var(--space-3));
+    margin-bottom: var(--space-4);
+    font-size: clamp(2rem, 1rem + 2.6vw, 3.25rem);
+    font-style: italic;
+    color: var(--color-text);
+  }
+
+  .scene__hint {
+    display: grid;
+    justify-items: center;
+    max-width: none;
+    font-size: var(--text-base);
+    line-height: 1.5;
+    text-align: center;
+    color: var(--color-text-soft);
+    transition: opacity 500ms ease 900ms;
+  }
+
+  .scene__hint span:first-child {
+    color: var(--color-text);
+  }
+
+  /* El texto reserva su sitio: nada salta cuando aparece al terminar el dibujo */
+  .scene:not([data-drawn]) .scene__hint {
+    visibility: hidden;
+    opacity: 0;
+    transition: none;
+  }
+
+  .scene__dialog {
+    width: min(64rem, 100vw - 2rem);
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: var(--rule);
+    border-radius: 4px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .scene__dialog::backdrop {
+    background: rgb(6 18 16 / 0.6);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .scene__pulse::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: var(--color-accent);
-      animation: scene-pulse 1.6s ease-out infinite;
+    .scene__dialog[open] {
+      animation: scene-dialog 260ms cubic-bezier(0.16, 1, 0.3, 1);
     }
   }
 
-  @keyframes scene-pulse {
-    from { transform: scale(1); opacity: 0.6; }
-    to { transform: scale(3); opacity: 0; }
+  @keyframes scene-dialog {
+    from { transform: translateY(1rem); opacity: 0; }
   }
 
-  .scene__invite-tap {
-    display: none;
+  .scene__tabs {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: var(--rule);
+    background: var(--color-surface);
   }
 
-  @media (hover: none) and (pointer: coarse) {
-    .scene__invite-click {
-      display: none;
-    }
-    .scene__invite-tap {
-      display: inline;
+  .scene__tabs button[aria-pressed='true'] {
+    background: var(--color-bg);
+    color: var(--color-text);
+    box-shadow: inset 0 2px 0 var(--color-accent);
+  }
+
+  .scene__tabs button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .scene__tabs .scene__close {
+    margin-left: auto;
+    color: var(--color-accent);
+  }
+
+  /* El bloque entero (título, maqueta, firma y texto) cabe en la pantalla, también con zoom */
+  @media (min-width: 60rem) {
+    .scene__stage {
+      aspect-ratio: 5 / 3;
+      max-height: var(--scene-fit, max(18rem, calc(100svh - var(--bar-h) - 16rem)));
     }
   }
 
@@ -252,7 +412,7 @@ const labels = {
   }
 
   /* Con el visor, «Zaragoza» aparece al final de la secuencia (después de la firma). */
-  :global(.js) .scene:not([data-fallback]) .scene__city {
+  :global(.js) .scene:not([data-fallback]) :is(.scene__city, .scene__signature) {
     opacity: 0;
   }
 </style>

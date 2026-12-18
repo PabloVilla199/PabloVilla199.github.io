@@ -11,7 +11,10 @@
   box-sizing: border-box;
 }
 
+/* A partir de ≈ 2200 px (pantallas muy anchas o zoom alejado) toda la página crece con la ventana: los márgenes
+   laterales se quedan en ≈ 10 % por lado. */
 html {
+  font-size: max(100%, 0.7273vw);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--bar-h) + var(--space-5));

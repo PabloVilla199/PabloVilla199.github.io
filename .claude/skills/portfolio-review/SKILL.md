@@ -76,16 +76,17 @@ const w = document.documentElement.clientWidth;
 
 - Composición: desde arriba (`__zaragoza.setGoal(48, 18)` en dev) y desde tres cuartos, el puente une las dos
   orillas y el Pilar está en la orilla sur. Comprueba también desde el lado opuesto (`setGoal(228, 60)`).
-- Invitación «Haz clic para dibujar» (táctil: «Toca para dibujar») con pulso; sin pulso con movimiento reducido.
-- Un clic en la escena (o Intro/Espacio con el foco) dibuja todo (`__zaragoza.parts()` → todo `true`) y entra la
-  firma. El siguiente clic redibuja desde el principio; clics durante el dibujo se ignoran (`busy()`).
+- «Pulsa para dibujar» al principio; sin pulsar, se dibuja sola a los 5 s (también con movimiento reducido) y después
+  se encienden ventanas, farolas y destellos. Clics durante el dibujo se ignoran (`busy()`).
+- Torres: rótulo al señalarlas, acercamiento y ventana con la ficha breve; pestañas, «Cerrar», Escape y clic fuera.
+  «Ver ficha completa» cierra la ventana y lleva a la ficha. Pilar y puente: se acercan, y «Volver» regresa.
+- Con Tab aparecen los botones equivalentes bajo la maqueta; sin foco no se ven.
+- Ninguna línea se ve a través de los edificios ni del puente, desde cualquier ángulo. Los leones se reconocen.
 - Arrastrar orbita sin redibujar y el ángulo se conserva. Táctil: horizontal orbita, vertical desplaza la página.
 - Torres del Pilar: unidas a su esquina y al zócalo desde el ángulo inicial, ambos lados y arriba.
-- Sin borde ni fondo en el visor; las torres y la firma no se cortan al girar.
-- La firma se mantiene delante del borde inferior al orbitar y legible; se oculta al redibujar.
-- El trazo progresivo se ve también con movimiento reducido (decisión del propietario); solo la firma y «Zaragoza»
-  aparecen sin desplazamiento. Al terminar: firma y después «Zaragoza» centrado. Sin WebGL: SVG estático con firma.
-- EN: «Click to draw» / «Tap to draw», descripción accesible traducida.
+- Sin borde ni fondo en el visor; las torres no se cortan al girar en la vista general.
+- «Pablo Villa» fijo y centrado bajo la maqueta; título, maqueta, firma y texto caben juntos en la pantalla.
+- Sin WebGL: SVG estático. EN: textos y descripción accesible traducidos.
 - Prueba la animación con la pestaña visible (Anime.js y requestAnimationFrame se pausan si está oculta).
 
 ## 4c. Contenido y detalles

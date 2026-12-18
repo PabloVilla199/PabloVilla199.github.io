@@ -39,16 +39,20 @@ const profile = defineCollection({
       headline: localized,
       bio: localized,
       location: optional(localized),
-      /** Estudios: bloque propio bajo la presentación. */
-      education: optional(
-        z.object({
-          degree: localized,
-          specialization: optional(localized),
-          institution: localized,
-          /** Nota media tal como se mostrará (p. ej. { es: "7,5/10", en: "7.5/10" }). */
-          grade: optional(localized),
-        }),
-      ),
+      /** Estudios: un bloque por titulación, bajo la presentación, en este orden. */
+      education: z
+        .array(
+          z.object({
+            degree: localized,
+            specialization: optional(localized),
+            institution: localized,
+            /** Años, tal como se mostrarán (p. ej. "2021–2023"). */
+            period: optional(localized),
+            /** Nota media tal como se mostrará (p. ej. { es: "7,5", en: "7.5" }). */
+            grade: optional(localized),
+          }),
+        )
+        .default([]),
       photo: optional(
         z.object({
           src: image(),

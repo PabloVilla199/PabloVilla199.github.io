@@ -20,6 +20,8 @@ Navegación inspirada en los editores de código (interpretación propia, no una
 - `/es/#panel-<id>` y `/en/#panel-<id>`: ficha de un proyecto dentro de la portada (mismo `id` en ambos idiomas).
   Las direcciones anteriores, `/es/proyectos/<id>/` y `/en/projects/<id>/`, redirigen a su ficha.
 - Cada página fija `<html lang>`, `canonical` y `hreflang` (es, en, x-default).
+- Imagen para compartir (Open Graph): `public/og-es.png` y `public/og-en.png` (1200 × 630, monograma + nombre +
+  perfil). Se generaron con Edge sin ventana a partir de un HTML con las fuentes del sitio.
 - Un único control de idioma en la cabecera muestra el idioma de destino («English» / «Español») y enlaza a la
   misma página en el otro idioma con un `<a>` normal; `ui.ts` conserva el ancla (`#experiencia` ↔ `#experience`, `#panel-<id>`).
 - Textos de plantilla, anclas por idioma y constructores de URL: `src/i18n/ui.ts` (nunca cadenas sueltas en componentes).
@@ -88,6 +90,10 @@ Paleta oscura de verde petróleo con acento verde azulado (inspirado en VS Code)
   opacidad ni superposiciones de color a las imágenes.
 - Sistema de dos columnas: columna estrecha (`--margin-col`) para títulos de sección y el explorador; otra para
   el contenido. Fechas y etiquetas de contacto usan una subcolumna de 11rem.
+- **Ancho:** `--page-max` crece con la pantalla (76rem a 110rem, 80 % del ancho): ≈ 10 % libre a cada lado en monitores
+  grandes. El contenido sigue siempre en vertical (decisión del propietario: mejor más scroll que columnas lado a lado).
+  Desde ≈ 2200 px de ventana crece `html { font-size }` y toda la página escala. En las fichas el texto ocupa todo el
+  recuadro y aumenta con él (container queries en `ProjectSheet`).
 - Un solo acento. Sin degradados, sombras de tarjeta, etiquetas en mayúsculas, separadores «·», flechas «→»,
   barras de nivel técnico ni etiquetas de relleno. Las listas de tecnologías se escriben como frase.
 - Todos los valores salen de `tokens.css`; no escribir colores ni tamaños sueltos en componentes.
@@ -98,6 +104,8 @@ Paleta oscura de verde petróleo con acento verde azulado (inspirado en VS Code)
 - **Portada:** fila superior a todo el ancho con el monograma pequeño y el nombre en UNA línea (tan grande como
   quepa, `white-space: nowrap`) + perfil; debajo, a la izquierda presentación y Estudios; a la derecha
   «Zaragoza» (mismo estilo editorial que el nombre, en verde azulado, centrado) sobre la maqueta 3D.
+  Foto de graduación (`profile.photo`, `src/assets/profile/`) pequeña a la derecha de la presentación, que la rodea;
+  recortada justo bajo el escudo y el texto de la EINA, con sus colores originales.
 - Historial: v0.1 Newsreader + marfil/cobalto; v0.2 Literata + verde petróleo; v0.3 navegación de editor + mono;
   v0.4 monograma como marca; v0.5 contenido real, bilingüe es/en, monograma PVC; v0.6 maqueta 3D, PV; v0.7 logotipo PV relleno.
 
@@ -118,29 +126,33 @@ Paleta oscura de verde petróleo con acento verde azulado (inspirado en VS Code)
    `svg.createDrawable` dibuja la P, la V y la C; los puntos se desplazan distancias cortas hasta completar la C.
 2. Ficha de proyecto: escala leve de la imagen + línea bajo el título (puntero con `hover: hover` o foco de teclado).
 3. **«Zaragoza, trazo a trazo»** (maqueta 3D, `src/scripts/zaragoza-scene.ts`, `SCENE_MOTION`):
-   Three.js renderiza una maqueta lineal (Line2) con profundidad real: el Ebro como franja entre dos orillas de
-   doble línea, el Puente de Piedra cruzándolo de orilla a orilla (tablero con grosor, cuatro arcos por cara,
-   estribos) y el Pilar en la orilla sur (cuerpo, cuatro torres, tres cúpulas). Datos en
+   Three.js renderiza una maqueta lineal (Line2): el Ebro entre dos orillas, el Puente de Piedra (siete arcos por
+   cara, pretil, farolas y pedestales en las esquinas) y el Pilar en la orilla sur (cuatro torres con campanario,
+   octógono y chapitel; once cúpulas, la central la mayor; ventanas en las cuatro fachadas). Datos en
    `src/data/zaragoza3d.ts` (ejes: X a lo largo del río, Z de orilla a orilla, Y arriba).
-   - La escena es el control (role="button", enfocable, sin botones visibles). Antes de empezar muestra una
-     invitación discreta con pulso verde azulado: «Haz clic para dibujar» / «Toca para dibujar» (táctil, por CSS).
-     Clic/toque o Intro/Espacio dibujan toda la escena en una secuencia continua (orillas y río → puente → Pilar,
-     600/750/1100 ms; sin reflejos, retirados por el propietario); Anime.js (`createTimeline`) encadena las líneas; al terminar entra la firma
-     «Pablo Villa» y después aparece «Zaragoza» (título de la figura, oculto hasta el final). La escena queda
-     visible; el siguiente clic (también durante la entrada de la firma) vuelve a dibujar desde el principio y
-     oculta firma y título. Clics durante el trazado se ignoran.
-   - Decisión del propietario: el trazo progresivo se reproduce SIEMPRE al pulsar, también con
-     `prefers-reduced-motion` (lo inicia el visitante). Con movimiento reducido solo se quitan el desplazamiento
-     de la firma y del título (fundido), el suavizado de cámara y el pulso de la invitación.
+   - Al verse media maqueta aparece «Pulsa para dibujar» (texto pequeño en cursiva editorial, sin botón). La dibuja el clic del visitante o, a los 5 s, se dibuja sola
+     (orillas y río → puente → Pilar, 600/1100/2000 ms). Después se enciende la ciudad (ventanas, farolas y destellos
+     en el agua, `--color-light`, única excepción al acento único) y entran la firma y «Zaragoza».
+   - «Pablo Villa» es HTML fijo y centrado bajo la maqueta, con el mismo estilo que «Zaragoza»: no se mueve al girar.
+     Debajo, la frase que explica qué se puede pulsar. Sin fila de botones a la vista (decisión del propietario).
+   - Cada torre del Pilar es un proyecto: los CUATRO PRIMEROS de `projects.json`. Al señalarla se ilumina y muestra su
+     id; al pulsarla la cámara se acerca y se abre una ventana (`<dialog>`) con `ProjectSheet compact`. Cerrar la
+     ventana vuelve a la vista general. Pulsar el Pilar o el puente los acerca (`CLOSEUPS`, zonas en `AREAS`); se
+     vuelve con «Volver», Escape, o pulsando de nuevo o fuera. En la vista del Pilar se ven los cuatro rótulos.
+   - Leones sobre los cuatro pedestales del puente, por piezas (`lion()`): torso, patas, melena, cabeza y cola.
+   - La escena es enfocable (role="button"): Intro/Espacio redibujan, igual que pulsar fuera de los edificios. Los
+     botones equivalentes (`.scene__keys`) solo se ven mientras tienen el foco del teclado.
+   - El trazo progresivo se reproduce SIEMPRE, también con `prefers-reduced-motion` (decisión del propietario). Con
+     movimiento reducido los cambios de vista son inmediatos y no hay desplazamiento de rótulos ni centelleo.
+   - Al abrir la portada el bloque entero (título, maqueta, firma y texto) se ve de un vistazo: `fit()` mide el
+     hueco que queda y lo pasa a `--scene-fit` (`max-height` de `.scene__stage`); en móvil no se limita.
+   - `SOLIDS`: volúmenes que solo escriben profundidad (tapan las líneas de detrás) y toman color al encenderse.
+     Cada cuerpo nuevo del dibujo necesita su volumen; `box()` y `revolve()` crean ambos a la vez.
    - Pulsar ≠ arrastrar (umbral 6 px): arrastrar orbita la cámara y nunca cuenta como clic; el ángulo se conserva
      al redibujar. Con el foco: flechas izquierda/derecha giran ±30°, Inicio vuelve al encuadre. En táctil,
      `touch-action: pan-y`: el gesto horizontal orbita y el vertical desplaza la página.
-   - El visor no tiene borde ni fondo propio (se funde con la portada) y ocupa toda la columna derecha (4:3).
-   - Torres del Pilar: prismas que arrancan del suelo, encajados en cada esquina y enrasados con el zócalo;
-     las cajas se trazan base → verticales (de abajo arriba) → tapa → remate, para que crezcan desde la base.
-   - La firma es HTML proyectado desde un ancla en el borde de la maqueta más cercano a la cámara: se mueve un poco
-     al orbitar y siempre mira a la cámara.
-   - Sin WebGL o sin JS: SVG estático con la misma maqueta proyectada desde el encuadre inicial, con la firma.
+   - El visor no tiene borde ni fondo propio (se funde con la portada) y sale por el margen derecho en escritorio.
+   - Sin WebGL o sin JS: SVG estático con la misma maqueta (sin los tramos ocultos: `isVisible`), encendida y firmada.
    - Three.js se carga con import() dinámico solo en la portada (~180 KB gzip).
    - Pruebas en dev: `window.__zaragoza` (view, goal, setGoal, draw, drawn, parts, busy) y `?motion=1`.
 
@@ -156,15 +168,15 @@ El panel de contacto usa una transición CSS breve, desactivada con movimiento r
 - Fichas generadas desde `projects.json`: el explorador muestra el resumen; la ficha, el apartado propio opcional
   `highlight` { title, body } justo después del resumen (sustituye a la antigua «Decisión técnica»), contexto,
   aportaciones (`work`), tecnologías con icono y enlaces disponibles.
-- Estudios: `education` { degree, specialization, institution, grade } en profile.json, bloque propio bajo la
-  presentación con la nota visible. La presentación (`bio`) no repite el trabajo en Power BI (va en Experiencia).
+- Estudios: `education`, lista de { degree, specialization, institution, period, grade } en profile.json: un bloque
+  por titulación, del mismo tamaño y lado a lado, con la nota visible. La presentación (`bio`) no repite el trabajo en Power BI (va en Experiencia).
 - Cabecera: monograma + nombre; pestañas con icono de línea decorativo (archivo, historial, carpeta,
   `aria-hidden`), tipografía mono e indicador de pestaña activa en verde azulado.
 - Contacto («Dónde encontrarme» / «Where to find me»): fila centrada GitHub · LinkedIn · Gmail con el nombre
   debajo; el icono y el nombre son el enlace; sin URLs ni correo visibles; verde azulado en hover/foco.
 - Logos de experiencia en la columna de fechas, debajo del periodo; proporción original, placa clara mínima
   (2 px de radio, sin borde ni sombra) porque ambos logos son oscuros.
-- Tecnologías: solo el icono (26 px), centrados; el nombre aparece en un rótulo al pasar el puntero y queda
+- Tecnologías: solo el icono (36 px), centrados, igual que los enlaces de la ficha; el nombre aparece en un rótulo al pasar el puntero y queda
   para lectores de pantalla. Sin icono disponible (JSP, DDD…), se muestra el nombre.
 - Vistas previas de las webs (MIH y Luis Villa): capturas en `src/assets/projects/*-web.png`, enlazadas a la web,
   con contorno verde azulado interior y rótulo «Ver web», sin pie. Para regenerarlas (Edge en modo headless):

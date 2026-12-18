@@ -13,27 +13,51 @@
     "es": "Me interesa el desarrollo backend y el procesamiento de datos. Diseño aplicaciones que puedan crecer y sean fáciles de mantener. Disfruto tanto modernizando sistemas legados como construyendo aplicaciones de alto rendimiento.",
     "en": "I’m interested in backend development and data processing. I design applications that can scale and are easy to maintain. I enjoy modernizing legacy systems and building high-performance applications."
   },
-  "education": {
-    "degree": {
-      "es": "Grado en Ingeniería Informática",
-      "en": "Degree in Computer Engineering"
+  "education": [
+    {
+      "degree": {
+        "es": "Grado en Ingeniería Informática",
+        "en": "Degree in Computer Engineering"
+      },
+      "specialization": {
+        "es": "Mención en Ingeniería del Software",
+        "en": "Specialization in Software Engineering"
+      },
+      "institution": {
+        "es": "Universidad de Zaragoza · EINA",
+        "en": "University of Zaragoza · EINA"
+      },
+      "grade": {
+        "es": "7,5",
+        "en": "7.5"
+      }
     },
-    "specialization": {
-      "es": "Mención en Ingeniería del Software",
-      "en": "Specialization in Software Engineering"
-    },
-    "institution": {
-      "es": "Universidad de Zaragoza · EINA",
-      "en": "University of Zaragoza · EINA"
-    },
-    "grade": {
-      "es": "7,5",
-      "en": "7.5"
+    {
+      "degree": {
+        "es": "Bachillerato",
+        "en": "Spanish Baccalaureate"
+      },
+      "institution": {
+        "es": "Colegio Escolapios",
+        "en": "Escolapios School"
+      },
+      "period": "2021–2023",
+      "grade": {
+        "es": "7,8",
+        "en": "7.8"
+      }
     }
-  },
+  ],
   "links": {
     "github": "https://github.com/PabloVilla199",
     "linkedin": "https://www.linkedin.com/in/pablo-villa-camanes/",
     "email": "pablovillacamanes@gmail.com"
+  },
+  "photo": {
+    "src": "../assets/profile/pablo-graduacion.jpg",
+    "alt": {
+      "es": "Pablo Villa con la beca de graduación del Grado en Ingeniería Informática de la Universidad de Zaragoza.",
+      "en": "Pablo Villa wearing the graduation sash of the Computer Engineering degree at the University of Zaragoza."
+    }
   }
 }

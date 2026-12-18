@@ -78,7 +78,7 @@ if (sheets.length > 0) {
   showSheet(initial ?? sheets[0]);
   initial?.scrollIntoView({ behavior: 'instant' });
 
-  // Explorador, Experiencia, Atrás/Adelante: la ficha estaba oculta, así que hay que llevar la página hasta ella.
+  // Experiencia, Atrás/Adelante: la ficha estaba oculta, así que hay que llevar la página hasta ella.
   window.addEventListener('hashchange', () => {
     const sheet = sheetFromHash();
     if (!sheet) return;
@@ -86,18 +86,34 @@ if (sheets.length > 0) {
     sheet.scrollIntoView();
   });
 
-  // Pestañas: cambian de ficha sin mover la página; el ancla se actualiza para compartir, recargar o cambiar de idioma.
-  const openTab = (index: number) => {
-    const sheet = sheets[(index + sheets.length) % sheets.length];
+  // Pestañas y explorador: cambian de ficha sin mover la página; el ancla se actualiza para compartir, recargar o
+  // cambiar de idioma. Solo si el inicio de la ficha ha quedado por encima de la pantalla se vuelve a él, sin animación.
+  const openSheet = (sheet: HTMLElement) => {
     showSheet(sheet);
     history.replaceState(history.state, '', '#' + sheet.id);
     updateLangLinks();
+    const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const y = sheet.getBoundingClientRect().top;
+    if (y < 0 || y > window.innerHeight - top) sheet.scrollIntoView({ behavior: 'instant' });
+  };
+  const openTab = (index: number) => {
+    const sheet = sheets[(index + sheets.length) % sheets.length];
+    openSheet(sheet);
     sheet.querySelector<HTMLElement>('[data-sheet-tab][aria-current]')?.focus({ preventScroll: true });
   };
+  const plainClick = (event: MouseEvent) => !(event.ctrlKey || event.metaKey || event.shiftKey);
+  document.querySelectorAll<HTMLAnchorElement>('[data-explorer-item]').forEach((item) => {
+    const sheet = sheets.find((s) => s.dataset.sheetPanel === item.dataset.explorerItem);
+    item.addEventListener('click', (event) => {
+      if (!sheet || !plainClick(event)) return;
+      event.preventDefault();
+      openSheet(sheet);
+    });
+  });
   sheets.forEach((sheet, current) => {
     sheet.querySelectorAll<HTMLAnchorElement>('[data-sheet-tab]').forEach((tab, index) => {
       tab.addEventListener('click', (event) => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (!plainClick(event)) return;
         event.preventDefault();
         openTab(index);
       });

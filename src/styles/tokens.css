@@ -14,6 +14,7 @@
   --color-accent: #4ec9b0;       /* monograma (puntos y acentos), enlaces y foco (7.9:1 / 6.6:1) */
   --color-accent-strong: #7fdcc8;/* acento en hover (9.9:1) */
   --color-on-accent: #102522;    /* texto sobre el acento (7.9:1) */
+  --color-light: #ffd08a;        /* luz cálida: solo ventanas, farolas y reflejos de la maqueta de Zaragoza */
   --color-focus: var(--color-accent);
 
   /* Tipografía */
@@ -46,9 +47,9 @@
   --space-9: clamp(4.5rem, 3rem + 6vw, 8rem);  /* separación entre secciones */
 
   /* Maquetación */
-  --page-max: 76rem;
+  --page-max: clamp(76rem, 80vw, 110rem); /* crece con la pantalla: ≈ 10 % libre a cada lado */
   --page-gutter: clamp(1.25rem, 0.5rem + 3vw, 3rem);
-  --margin-col: 14rem;           /* columna estrecha: títulos de sección, explorador */
+  --margin-col: clamp(14rem, 14vw, 18rem); /* columna estrecha: títulos de sección, explorador */
   --bar-h: 3.25rem;              /* altura de la barra superior (escritorio) */
   --measure: 36em;               /* longitud de línea máxima del texto */
 
@@ -57,4 +58,11 @@
 
   /* Movimiento (duraciones para Anime.js y CSS) */
   --motion-fast: 180ms;
+}
+
+/* Pantalla grande: líneas de texto algo más largas, en proporción a la página */
+@media (min-width: 100rem) {
+  :root {
+    --measure: 42em;
+  }
 }

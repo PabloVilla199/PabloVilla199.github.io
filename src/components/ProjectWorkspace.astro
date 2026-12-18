@@ -38,6 +38,8 @@ const ids = items.map((p) => p.id);
     gap: var(--space-6);
     min-width: 0;
     align-content: start;
+    /* Con una ficha corta, la página (esto + el pie) sigue llenando la pantalla: así no salta al cambiar de ficha */
+    min-height: calc(100svh - var(--bar-h) - 20rem);
   }
 
   /* En móvil bastan las pestañas: el índice repetiría justo encima la misma lista */

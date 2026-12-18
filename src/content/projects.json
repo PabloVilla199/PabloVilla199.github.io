@@ -166,6 +166,54 @@
     "image": null
   },
   {
+    "id": "karel-msdos",
+    "title": {
+      "es": "Karel el Robot · Recuperación para MS-DOS",
+      "en": "Karel the Robot · MS-DOS Recovery"
+    },
+    "summary": {
+      "es": "Recuperación de un entorno educativo de los años 90 en GW-BASIC. Partíamos de su código impreso en un listado de impresora matricial; lo transcribimos mediante OCR y corregimos todo lo necesario para que funcionara en DOSBox.",
+      "en": "Recovery of a 1990s educational environment written in GW-BASIC. We started from its code on a dot-matrix printout, transcribed it using OCR and fixed everything needed to make it run in DOSBox."
+    },
+    "context": {
+      "es": "Karel el Robot es un lenguaje para enseñar programación estructurada. Esta versión para MS-DOS se usó en la enseñanza universitaria en España durante los años 90. Fue un trabajo en equipo para una práctica de recuperación de software heredado.",
+      "en": "Karel the Robot is a language for teaching structured programming. This MS-DOS version was used in Spanish university teaching during the 1990s. It was team work for a legacy software recovery assignment."
+    },
+    "work": [
+      {
+        "es": "Pasé el listado impreso a texto mediante OCR y corregí la transcripción hasta reconstruir los cinco módulos: el menú, el editor, el traductor, el diseñador de mundos y el ejecutor.",
+        "en": "I turned the printed listing into text using OCR and corrected the transcription until all five modules were rebuilt: the menu, the editor, the translator, the world designer and the runner."
+      },
+      {
+        "es": "Corregí las referencias a unidades de disco del original para que el programa funcione en un ordenador actual con DOSBox, y reescribí en GW-BASIC el dibujo de la cuadrícula, que dependía de un binario externo.",
+        "en": "I fixed the original's references to disk drives so the program runs on a current computer with DOSBox, and rewrote the grid drawing in GW-BASIC, which relied on an external binary."
+      },
+      {
+        "es": "Analicé los dos binarios en ensamblador recuperados e investigué cómo reubicarlos en memoria. Esa versión experimental funciona solo en parte.",
+        "en": "I analyzed the two recovered assembly binaries and investigated how to relocate them in memory. That experimental version works only in part."
+      }
+    ],
+    "stack": [
+      "GW-BASIC",
+      "MS-DOS",
+      "DOSBox",
+      "OCR"
+    ],
+    "links": [
+      {
+        "kind": "source",
+        "url": "https://github.com/PabloVilla199/KAREL-MSDOS"
+      }
+    ],
+    "image": {
+      "src": "../assets/projects/karel-mundo.png",
+      "alt": {
+        "es": "Recreación de la pantalla de un mundo de Karel en MS-DOS: cuadrícula de calles y avenidas en modo texto, con muros, emisores y el robot en la esquina inferior izquierda.",
+        "en": "Recreation of a Karel world screen in MS-DOS: a text-mode grid of streets and avenues with walls, beepers and the robot in the bottom-left corner."
+      }
+    }
+  },
+  {
     "id": "bidfinder",
     "title": "BidFinder",
     "summary": {

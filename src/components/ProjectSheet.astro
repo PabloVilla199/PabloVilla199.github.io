@@ -3,30 +3,39 @@
  * Ficha completa de un proyecto: resumen, apartado propio (`highlight`, si existe), contexto, aportaciones,
  * tecnologías con icono y enlaces. Cada ficha repite la barra con las pestañas de todos los proyectos y la
  * suya activa: sin JS son enlaces a cada ficha (apiladas); con JS, ui.ts muestra solo la elegida.
+ * Todas empiezan por el título y el resumen, para que nada cambie de sitio al pasar de una a otra.
+ * `compact`: versión breve para la ventana de la maqueta de Zaragoza: sin pestañas, contexto ni aportaciones, y con
+ * un enlace a la ficha completa.
  * Se omiten la imagen, el apartado, el contexto o los enlaces que no estén configurados.
  */
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import TechList from './TechList.astro';
-import { projectAnchor, t, ui, type Lang } from '../i18n/ui';
+import { projectAnchor, projectUrl, t, ui, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
   project: CollectionEntry<'projects'>;
   /** ids de todos los proyectos, en orden (pestañas). */
-  tabs: string[];
+  tabs?: string[];
+  compact?: boolean;
 }
-const { lang, project, tabs } = Astro.props;
+const { lang, project, tabs = [], compact = false } = Astro.props;
 const s = ui[lang];
 const p = project.data;
-const titleId = 'sheet-' + project.id;
+const titleId = (compact ? 'brief-' : 'sheet-') + project.id;
 const links = p.links.map((l) => ({ ...l, text: l.label ? t(l.label, lang) : s.linkLabels[l.kind] }));
 const primary = links[0];
-const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
+const sizes = '(min-width: 92rem) 60rem, (min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
 ---
-<article class="sheet" aria-labelledby={titleId} id={projectAnchor(project.id)} data-sheet-panel={project.id}>
-  <nav class="sheet__tabs" aria-label={s.projectTabs}>
+<article
+  class:list={['sheet', compact && 'sheet--compact']}
+  aria-labelledby={titleId}
+  id={compact ? undefined : projectAnchor(project.id)}
+  data-sheet-panel={compact ? undefined : project.id}
+>
+  {!compact && <nav class="sheet__tabs" aria-label={s.projectTabs}>
     {tabs.map((id) => (
       <a
         class="sheet__tab mono"
@@ -38,9 +47,17 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
         {id}
       </a>
     ))}
-  </nav>
+  </nav>}
 
   <div class="sheet__body">
+    <header class="sheet__head">
+      <h3 class="sheet__title" id={titleId}>
+        {t(p.title, lang)}
+        <span class="sheet__line" aria-hidden="true" data-sheet-line></span>
+      </h3>
+      <p class="lead sheet__summary">{t(p.summary, lang)}</p>
+    </header>
+
     {p.image && (
       <figure class="sheet__figure">
         {primary ? (
@@ -57,14 +74,6 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
       </figure>
     )}
 
-    <header class="sheet__head">
-      <h3 class="sheet__title" id={titleId}>
-        {t(p.title, lang)}
-        <span class="sheet__line" aria-hidden="true" data-sheet-line></span>
-      </h3>
-      <p class="lead sheet__summary">{t(p.summary, lang)}</p>
-    </header>
-
     {p.highlight && (
       <section class="sheet__block sheet__highlight" aria-labelledby={titleId + '-highlight'}>
         <h4 class="sheet__subtitle mono" id={titleId + '-highlight'}>{t(p.highlight.title, lang)}</h4>
@@ -72,7 +81,7 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
       </section>
     )}
 
-    {(p.context || p.work.length > 0) && (
+    {!compact && (p.context || p.work.length > 0) && (
       <div class="sheet__detail">
         {p.context && (
           <section class="sheet__block">
@@ -91,10 +100,11 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
       </div>
     )}
 
-    {(p.stack.length > 0 || links.length > 0) && (
+    {(p.stack.length > 0 || links.length > 0 || compact) && (
       <footer class="sheet__foot">
         <TechList items={p.stack} label={s.techLabel} />
-        {links.length > 0 && <ul class="link-list sheet__links">
+        {(links.length > 0 || compact) && <ul class="link-list sheet__links">
+          {compact && <li><a class="sheet__link" href={projectUrl(lang, project.id)} data-scene-full>{s.scene.full}</a></li>}
           {links.map((l) => (
             <li>
               <a class="sheet__link" href={l.url}>
@@ -111,6 +121,7 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
 
 <style>
   .sheet {
+    container-type: inline-size;
     min-width: 0;
     border: var(--rule);
     border-radius: 4px;
@@ -185,6 +196,9 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
   }
 
   .sheet__figure {
+    width: 100%;
+    max-width: 60rem;
+    margin-inline: auto;
     padding: 6px;
   }
 
@@ -273,7 +287,44 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
 
   .sheet__foot {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-4);
+  }
+
+  .sheet__links {
+    justify-content: center;
+  }
+
+  /* Recuadro ancho: el texto lo ocupa entero y crece con él, para que las líneas no queden ni cortas ni eternas */
+  @container (min-width: 46rem) {
+    .sheet__body {
+      --measure: 100%;
+    }
+
+    .sheet__body .prose {
+      font-size: clamp(1.125rem, 1.95cqi, 1.5rem);
+    }
+
+    .sheet__body .lead {
+      font-size: clamp(1.375rem, 2.4cqi, 1.875rem);
+    }
+
+    .sheet__body .sheet__title {
+      max-width: none;
+      font-size: clamp(1.625rem, 3cqi, 2.25rem);
+    }
+
+    .sheet__body .sheet__subtitle {
+      font-size: var(--text-sm);
+    }
+  }
+
+  .sheet--compact {
+    border: 0;
+  }
+
+  /* En la ventana, la captura entera cabe en pantalla junto al título */
+  .sheet--compact .sheet__figure {
+    max-width: min(60rem, 72svh);
   }
 
   @media (min-width: 40rem) {
@@ -281,5 +332,4 @@ const sizes = '(min-width: 76rem) 52rem, (min-width: 56rem) 62vw, 100vw';
       padding: var(--space-6);
     }
   }
-
 </style>
